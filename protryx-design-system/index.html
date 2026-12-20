@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Protryx Design System</title>
+<meta name="claude:search" content="Protryx Design System: a browsable brand and UI reference showing the logo, color tokens (light and dark), type scale, spacing, radius, shadows, and live component previews — buttons, tags, cards, form fields, tables, notifications, and loading/empty states. Resembles a design-system documentation site like a brand's Storybook or style guide." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='3' y='3' width='42' height='42' rx='13' fill='%231a44d0'/><path d='M17 36 V13.5 a1.5 1.5 0 0 1 1.5-1.5 H26 a8 8 0 0 1 0 16 H21.5' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='31' cy='33' r='3.5' fill='%23d92136'/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="protryx.css" rel="stylesheet" />
+<style>
+  .wrap{max-width:1080px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+  header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--border)}
+  .top-row{display:flex;align-items:center;gap:16px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.2rem;letter-spacing:-.03em;color:var(--heading)}
+  .top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+  .top nav a{padding:7px 11px;border-radius:var(--radius-sm);color:var(--muted);font-weight:500;font-size:.9rem}
+  .top nav a:hover{color:var(--heading);background:var(--surface-2)}
+  section.sec{padding-block:clamp(40px,6vw,72px);border-top:1px solid var(--border)}
+  section.sec:first-of-type{border-top:0}
+  .sec-head{margin-bottom:28px}
+  .sec-head .px-h2{margin:8px 0}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:1fr 1fr}.cols-3{grid-template-columns:repeat(3,1fr)}.cols-4{grid-template-columns:repeat(4,1fr)}
+  .demo{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .swatch{border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border)}
+  .swatch .chip{height:64px}
+  .swatch .lab{padding:9px 11px;font-family:var(--mono);font-size:.72rem;background:var(--elevated);color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+  .swatch .lab b{color:var(--heading);font-weight:600}
+  .typerow{display:flex;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .typerow .tk{font-family:var(--mono);font-size:.72rem;color:var(--faint);width:70px;flex:none}
+  .scalebar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+  .scalebar .u{background:var(--blue);border-radius:4px;width:34px}
+  .scalebar .u span{display:block;text-align:center;font-family:var(--mono);font-size:.64rem;color:var(--muted);margin-top:6px}
+  .logo-stage{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+  .logo-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;display:grid;place-items:center;gap:10px}
+  .logo-tile.dark{background:#080b12;color:#fff}
+  .logo-tile .cap{font-family:var(--mono);font-size:.68rem;color:var(--faint)}
+  code.inline{font-family:var(--mono);font-size:.82rem;background:var(--surface-2);padding:2px 6px;border-radius:5px;color:var(--heading)}
+  .foot{border-top:1px solid var(--border);padding:28px 0;color:var(--faint);font-size:.85rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media(max-width:720px){.cols-2,.cols-3,.cols-4{grid-template-columns:1fr 1fr}}
+  @media(max-width:460px){.cols-2,.cols-3,.cols-4{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="px-body px-reset">
+<header class="top">
+  <div class="wrap top-row">
+    <span class="brand" id="logo-mark"></span>
+    <nav>
+      <a href="#logo">Logo</a><a href="#color">Color</a><a href="#type">Type</a>
+      <a href="#space">Space</a><a href="#components">Components</a><a href="#states">States</a>
+    </nav>
+    <button class="px-btn px-btn--ghost px-btn--sm" id="theme" style="margin-left:8px">Theme</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="sec px-rise">
+    <span class="px-eyebrow">Protryx Design System</span>
+    <h1 class="px-h1" style="margin:12px 0 14px;max-width:16ch">One system. Every Protryx product.</h1>
+    <p class="px-muted" style="max-width:62ch;font-size:var(--fs-1)">Tokens, components, and brand assets shared across Protryx Assess, PTX AI, Tambola, and the corporate site — so everything feels like one company while each product keeps its own character. Import <code class="inline">protryx.css</code> and theme with <code class="inline">data-theme</code>.</p>
+  </section>
+
+  <!-- LOGO -->
+  <section class="sec" id="logo">
+    <div class="sec-head"><span class="px-eyebrow">Brand</span><h2 class="px-h2">Logo &amp; mark</h2>
+      <p class="px-muted">An original geometric “P” monogram — a solid stem, an open bowl reading as a node, and a single red accent. Works on light and dark, and down to favicon size.</p></div>
+    <div class="logo-stage">
+      <div class="logo-tile"><span id="lg-light"></span><span class="cap">On light</span></div>
+      <div class="logo-tile dark"><span id="lg-dark"></span><span class="cap">On dark</span></div>
+      <div class="logo-tile"><span id="lg-fav"></span><span class="cap">Favicon 32px</span></div>
+      <div class="logo-tile" style="min-width:200px"><span id="lg-lock" style="display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--heading)"></span><span class="cap">Lockup</span></div>
+    </div>
+  </section>
+
+  <!-- COLOR -->
+  <section class="sec" id="color">
+    <div class="sec-head"><span class="px-eyebrow">Tokens</span><h2 class="px-h2">Color</h2>
+      <p class="px-muted">Brand blue leads; red is an accent used sparingly. Neutrals carry a slight blue bias. Every value has a light and a dark definition — switch the theme to preview.</p></div>
+    <h3 class="px-h3" style="font-size:var(--fs-1);margin-bottom:14px">Brand &amp; semantic</h3>
+    <div class="grid cols-4" id="sw-brand" style="margin-bottom:26px"></div>
+    <h3 class="px-h3" style="font-size:var(--fs-1);margin-bottom:14px">Neutrals</h3>
+    <div class="grid cols-4" id="sw-neutral"></div>
+  </section>
+
+  <!-- TYPE -->
+  <section class="sec" id="type">
+    <div class="sec-head"><span class="px-eyebrow">Tokens</span><h2 class="px-h2">Typography</h2>
+      <p class="px-muted"><b>Schibsted Grotesk</b> for display, <b>Hanken Grotesk</b> for body, <b>JetBrains Mono</b> for labels and code.</p></div>
+    <div style="margin-bottom:10px">
+      <div class="typerow"><span class="tk">fs-5</span><span class="px-h1" style="font-size:var(--fs-5)">Display</span></div>
+      <div class="typerow"><span class="tk">fs-4</span><span class="px-h2">Heading two</span></div>
+      <div class="typerow"><span class="tk">fs-2</span><span class="px-h3">Heading three</span></div>
+      <div class="typerow"><span class="tk">fs-0</span><span>Body — the quick brown fox jumps over the lazy dog.</span></div>
+      <div class="typerow"><span class="tk">mono</span><span class="mono" style="font-family:var(--mono);font-size:.9rem">LABEL / code · 1234.56</span></div>
+    </div>
+  </section>
+
+  <!-- SPACE -->
+  <section class="sec" id="space">
+    <div class="sec-head"><span class="px-eyebrow">Tokens</span><h2 class="px-h2">Spacing, radius &amp; elevation</h2>
+      <p class="px-muted">A 4px base scale, three radii, and three shadow levels used by role.</p></div>
+    <div class="scalebar" id="spacebar" style="margin-bottom:28px"></div>
+    <div class="grid cols-3">
+      <div><div style="height:70px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-sm)"></div><p class="px-muted" style="font-size:.82rem;margin-top:8px">radius-sm · 9px</p></div>
+      <div><div style="height:70px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius)"></div><p class="px-muted" style="font-size:.82rem;margin-top:8px">radius · 14px</p></div>
+      <div><div style="height:70px;background:var(--elevated);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)"></div><p class="px-muted" style="font-size:.82rem;margin-top:8px">shadow (elevated)</p></div>
+    </div>
+  </section>
+
+  <!-- COMPONENTS -->
+  <section class="sec" id="components">
+    <div class="sec-head"><span class="px-eyebrow">Library</span><h2 class="px-h2">Components</h2>
+      <p class="px-muted">Built entirely from tokens, so they re-theme automatically.</p></div>
+
+    <h3 class="px-h3" style="font-size:var(--fs-1);margin:6px 0 12px">Buttons</h3>
+    <div class="demo" style="margin-bottom:22px">
+      <button class="px-btn px-btn--primary">Primary</button>
+      <button class="px-btn px-btn--ghost">Ghost</button>
+      <button class="px-btn px-btn--danger">Danger</button>
+      <button class="px-btn px-btn--primary px-btn--sm">Small</button>
+      <button class="px-btn px-btn--ghost" disabled>Disabled</button>
+    </div>
+
+    <h3 class="px-h3" style="font-size:var(--fs-1);margin:6px 0 12px">Status tags</h3>
+    <div class="demo" style="margin-bottom:22px">
+      <span class="px-tag px-tag--live"><span class="px-dot"></span>Available</span>
+      <span class="px-tag px-tag--preview"><span class="px-dot"></span>Research preview</span>
+      <span class="px-tag px-tag--muted"><span class="px-dot"></span>In development</span>
+    </div>
+
+    <div class="grid cols-2" style="margin-bottom:22px">
+      <div class="px-card"><h3 class="px-h3" style="font-size:var(--fs-2);margin-bottom:6px">Card</h3><p class="px-muted">Surface, border, token radius. The link variant lifts on hover.</p></div>
+      <div class="px-card px-card--link"><h3 class="px-h3" style="font-size:var(--fs-2);margin-bottom:6px">Card · link</h3><p class="px-muted">Hover me — subtle rise and shadow.</p></div>
+    </div>
+
+    <div class="grid cols-2" style="margin-bottom:22px">
+      <div class="demo" style="display:block">
+        <div class="px-field" style="margin-bottom:12px"><label class="px-label" for="d1">Email</label><input class="px-input" id="d1" placeholder="you@institution.edu" /></div>
+        <div class="px-field"><label class="px-label" for="d2">Message</label><textarea class="px-textarea" id="d2" placeholder="Type here…"></textarea></div>
+      </div>
+      <div class="demo" style="display:block">
+        <table class="px-table">
+          <thead><tr><th>Product</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Protryx Assess</td><td><span class="px-tag px-tag--live"><span class="px-dot"></span>Available</span></td></tr>
+            <tr><td>PTX AI</td><td><span class="px-tag px-tag--preview"><span class="px-dot"></span>Preview</span></td></tr>
+            <tr><td>Tambola</td><td><span class="px-tag px-tag--live"><span class="px-dot"></span>Available</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3 class="px-h3" style="font-size:var(--fs-1);margin:6px 0 12px">Notifications</h3>
+    <div class="grid cols-2">
+      <div class="px-note px-note--info">Informational — a neutral brand message.</div>
+      <div class="px-note px-note--ok">Success — the action completed.</div>
+      <div class="px-note px-note--warn">Warning — check this before continuing.</div>
+      <div class="px-note px-note--danger">Error — something went wrong; here's how to fix it.</div>
+    </div>
+  </section>
+
+  <!-- STATES -->
+  <section class="sec" id="states">
+    <div class="sec-head"><span class="px-eyebrow">Library</span><h2 class="px-h2">Loading &amp; empty states</h2>
+      <p class="px-muted">Every list and panel ships with its waiting and no-data states.</p></div>
+    <div class="grid cols-2">
+      <div class="px-card">
+        <div class="px-skeleton" style="height:14px;width:60%;margin-bottom:10px"></div>
+        <div class="px-skeleton" style="height:10px;width:92%;margin-bottom:8px"></div>
+        <div class="px-skeleton" style="height:10px;width:78%"></div>
+      </div>
+      <div class="px-empty">
+        <div style="font-family:var(--display);font-weight:700;color:var(--heading);margin-bottom:4px">Nothing here yet</div>
+        <div style="font-size:.9rem">Content appears once it's added.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap"><div class="foot"><span>Protryx Design System · <code class="inline">protryx.css</code></span><span class="mono">Tokens → components → products</span></div></div>
+
+<script>
+(function(){
+  var markSVG=function(size){size=size||28;return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="pg'+size+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--blue)"/><stop offset="1" stop-color="var(--blue-strong)"/></linearGradient></defs><rect x="3" y="3" width="42" height="42" rx="13" fill="url(#pg'+size+')"/><path d="M17 36 V13.5 a1.5 1.5 0 0 1 1.5-1.5 H26 a8 8 0 0 1 0 16 H21.5" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="33" r="3.5" fill="var(--red)"/></svg>';};
+  document.getElementById("logo-mark").innerHTML=markSVG(26)+"Protryx";
+  document.getElementById("lg-light").innerHTML=markSVG(56);
+  document.getElementById("lg-dark").innerHTML=markSVG(56);
+  document.getElementById("lg-fav").innerHTML=markSVG(32);
+  document.getElementById("lg-lock").innerHTML=markSVG(34)+"<span>Protryx</span>";
+
+  function swatch(name){return '<div class="swatch"><div class="chip" style="background:var('+name+')"></div><div class="lab"><b>'+name.replace("--","")+'</b></div></div>';}
+  document.getElementById("sw-brand").innerHTML=["--blue","--red","--ok","--warn"].map(swatch).join("");
+  document.getElementById("sw-neutral").innerHTML=["--bg","--surface","--surface-2","--border","--text","--heading","--muted","--faint"].map(swatch).join("");
+
+  var steps=[["sp-1",4],["sp-2",8],["sp-3",12],["sp-4",16],["sp-5",24],["sp-6",32],["sp-7",48],["sp-8",64]];
+  document.getElementById("spacebar").innerHTML=steps.map(function(s){return '<div style="text-align:center"><div class="u" style="height:'+s[1]+'px"></div><span>'+s[1]+'</span></div>';}).join("");
+
+  var root=document.documentElement,tk="protryx-theme";
+  try{var sv=localStorage.getItem(tk);if(sv)root.setAttribute("data-theme",sv);}catch(e){}
+  document.getElementById("theme").addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme");
+    var dark=cur?cur==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+    var nx=dark?"light":"dark";root.setAttribute("data-theme",nx);
+    try{localStorage.setItem(tk,nx);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

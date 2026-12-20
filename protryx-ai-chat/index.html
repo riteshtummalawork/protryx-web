@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PTX AI</title>
+<meta name="claude:search" content="PTX AI chat interface: a premium conversational AI product UI by Protryx, with a conversation-history sidebar, new-chat, working document upload (txt/md/pdf), evidence-grounded document question answering with citations, markdown, math (KaTeX), syntax-highlighted code, tables, a citations panel, model selector, and an honest research-preview banner. General conversational answers are not live; document questions are answered live by on-device retrieval." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='3' y='3' width='42' height='42' rx='13' fill='%231a44d0'/><path d='M17 36 V13.5 a1.5 1.5 0 0 1 1.5-1.5 H26 a8 8 0 0 1 0 16 H21.5' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='31' cy='33' r='3.5' fill='%23d92136'/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" />
+<style>
+:root{
+  --blue:#1a44d0;--blue-strong:#1536ad;--blue-weak:#eaefff;--red:#d92136;--red-weak:#fdecee;
+  --bg:#ffffff;--surface:#f5f7fa;--surface-2:#eceff5;--elevated:#ffffff;
+  --border:#e1e6ee;--border-strong:#cdd5e2;--text:#0d1424;--heading:#070c18;--muted:#55617a;--faint:#8793a8;
+  --ok:#0f8a52;--warn:#9a6a00;--ring:#4a74ff;
+  --display:"Schibsted Grotesk",system-ui,sans-serif;--body:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --radius-sm:9px;--radius:14px;--shadow:0 1px 2px rgba(13,20,36,.05),0 8px 28px -14px rgba(13,20,36,.18);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --blue:#6e8bff;--blue-strong:#8aa0ff;--blue-weak:#131b33;--red:#ff5d6e;--red-weak:#2a1620;
+  --bg:#080b12;--surface:#0d111a;--surface-2:#121826;--elevated:#10151f;
+  --border:#212a3b;--border-strong:#2e3a50;--text:#e7ecf5;--heading:#f6f8fc;--muted:#9aa6bd;--faint:#6b7892;
+  --ok:#3fcc8a;--warn:#e0b25a;--shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px -20px rgba(0,0,0,.7);color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --blue:#6e8bff;--blue-strong:#8aa0ff;--blue-weak:#131b33;--red:#ff5d6e;--red-weak:#2a1620;
+  --bg:#080b12;--surface:#0d111a;--surface-2:#121826;--elevated:#10151f;
+  --border:#212a3b;--border-strong:#2e3a50;--text:#e7ecf5;--heading:#f6f8fc;--muted:#9aa6bd;--faint:#6b7892;
+  --ok:#3fcc8a;--warn:#e0b25a;--shadow:0 1px 2px rgba(0,0,0,.4),0 18px 44px -20px rgba(0,0,0,.7);color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden}
+:focus-visible{outline:2.5px solid var(--ring);outline-offset:2px;border-radius:4px}
+.app{display:grid;grid-template-columns:272px 1fr;height:100%}
+
+/* sidebar */
+.side{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.side-top{padding:14px;display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:800;font-size:1.12rem;letter-spacing:-.03em;color:var(--heading);padding:4px 2px}
+.newbtn{display:flex;align-items:center;gap:9px;justify-content:center;padding:10px;border-radius:var(--radius-sm);background:var(--blue);color:#fff;border:none;font-family:var(--body);font-weight:600;font-size:.92rem;cursor:pointer}
+.newbtn:hover{background:var(--blue-strong)}
+.search{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--elevated);color:var(--muted)}
+.search input{border:none;background:none;outline:none;color:var(--text);font-family:var(--body);font-size:.88rem;width:100%}
+.convs{flex:1;overflow-y:auto;padding:6px 10px 10px}
+.conv-h{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:10px 8px 6px}
+.conv{display:block;padding:9px 10px;border-radius:var(--radius-sm);color:var(--text);cursor:pointer;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv:hover{background:var(--surface-2)}
+.conv.active{background:var(--blue-weak);color:var(--blue-strong);font-weight:600}
+.side-foot{border-top:1px solid var(--border);padding:12px 14px;font-size:.8rem;color:var(--muted)}
+.usage-bar{height:6px;border-radius:999px;background:var(--surface-2);margin:7px 0 4px;overflow:hidden}
+.usage-bar i{display:block;height:100%;width:22%;background:var(--blue);border-radius:999px}
+
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border)}
+.model{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:999px;border:1px solid var(--border-strong);background:var(--elevated);cursor:pointer;font-size:.86rem;font-weight:600;color:var(--heading)}
+.model .dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.model .st{font-family:var(--mono);font-size:.68rem;color:var(--warn);font-weight:500}
+.topbar .sp{flex:1}
+.tbtn{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--body);font-size:.84rem;font-weight:600}
+.tbtn:hover{color:var(--heading);background:var(--surface-2)}
+.tbtn .cbadge{background:var(--blue);color:#fff;border-radius:999px;font-size:.66rem;padding:0 6px;font-family:var(--mono);display:none}
+.tbtn.has .cbadge{display:inline}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.sw{width:34px;height:20px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border-strong);position:relative;cursor:pointer;flex:none}
+.sw i{position:absolute;top:1.5px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--faint);transition:.18s}
+.sw.on{background:var(--blue-weak);border-color:var(--blue)}.sw.on i{left:16px;background:var(--blue)}
+
+.preview-banner{display:flex;gap:10px;align-items:flex-start;margin:14px 18px 0;padding:11px 14px;border-radius:var(--radius-sm);background:var(--red-weak);color:var(--red);font-size:.86rem}
+.preview-banner b{font-weight:700}
+
+.stream{flex:1;overflow-y:auto;padding:6px 0 0}
+.thread{max-width:760px;margin:0 auto;padding:18px}
+.msg{display:flex;gap:14px;padding:16px 0}
+.av{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:.8rem}
+.av.user{background:var(--surface-2);color:var(--muted)}
+.av.ai{background:var(--blue);color:#fff}
+.who{font-weight:700;color:var(--heading);font-size:.9rem;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.who .ex{font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);border:1px solid var(--border);padding:1px 6px;border-radius:999px}
+.who .ex.g{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.body{min-width:0}
+.body p{margin:0 0 11px}
+.body h4{font-family:var(--display);margin:16px 0 8px;color:var(--heading)}
+.body ul{margin:0 0 11px;padding-left:20px}
+.body li{margin:3px 0}
+.body a.cite{color:var(--blue);font-weight:600;text-decoration:none;font-size:.82em;vertical-align:super;cursor:pointer}
+.body table{border-collapse:collapse;width:100%;margin:4px 0 12px;font-size:.9rem}
+.body th{text-align:left;font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:500;padding:8px 12px;border-bottom:1px solid var(--border)}
+.body td{padding:9px 12px;border-bottom:1px solid var(--border)}
+.code{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);margin:0 0 12px;overflow:hidden}
+.code .hd{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.72rem;color:var(--faint)}
+.code pre{margin:0;padding:13px 14px;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.6}
+.code .copy{background:none;border:none;color:var(--muted);cursor:pointer;font-family:var(--mono);font-size:.72rem}
+.tok-k{color:#c0267e}.tok-s{color:#1a8a52}.tok-c{color:var(--faint);font-style:italic}.tok-f{color:var(--blue)}
+:root[data-theme="dark"] .tok-k,:root:not([data-theme="light"]) .tok-k{color:#ff86c4}
+:root[data-theme="dark"] .tok-s,:root:not([data-theme="light"]) .tok-s{color:#59d196}
+.katex-wrap{padding:6px 0 12px;overflow-x:auto}
+.abstain{display:flex;gap:9px;align-items:flex-start;padding:11px 13px;border-radius:var(--radius-sm);background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--warn);font-size:.9rem;margin:2px 0 8px}
+.qbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--blue);background:var(--blue-weak);color:var(--blue-strong);font-family:var(--body);font-weight:600;font-size:.82rem;cursor:pointer}
+.qbtn:hover{background:var(--blue);color:#fff}
+.mcq{border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin:0 0 10px;background:var(--elevated)}
+.mcq .st{font-weight:600;color:var(--heading);margin-bottom:8px}
+.mcq ol{margin:0 0 8px;padding-left:20px}.mcq ol li{margin:3px 0}
+.mcq .key{color:var(--ok);font-weight:600;font-size:.88rem}
+.mcq .lvl{font-family:var(--mono);font-size:.64rem;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+
+/* composer */
+.composer{border-top:1px solid var(--border);padding:12px 18px 16px}
+.composer-in{max-width:760px;margin:0 auto}
+.inbox{border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--elevated);padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow)}
+.inbox:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-weak)}
+.attach-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:3px 9px;font-size:.78rem;color:var(--muted)}
+.chip b{color:var(--heading);font-weight:600}
+.chip .x{cursor:pointer;color:var(--faint);font-weight:700;margin-left:2px}
+textarea.ta{border:none;background:none;outline:none;resize:none;font-family:var(--body);font-size:.96rem;color:var(--text);min-height:24px;max-height:160px;line-height:1.5}
+.in-actions{display:flex;align-items:center;gap:8px}
+.iconbtn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;border:1px solid var(--border-strong);background:transparent;color:var(--muted);cursor:pointer}
+.iconbtn:hover{color:var(--heading);background:var(--surface-2)}
+.send{margin-left:auto;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--blue);color:#fff;border:none;cursor:pointer}
+.send:hover{background:var(--blue-strong)}
+.disclaimer{text-align:center;color:var(--faint);font-size:.76rem;margin-top:9px}
+
+/* citations panel */
+.cites{position:fixed;top:0;right:0;bottom:0;width:320px;background:var(--surface);border-left:1px solid var(--border);transform:translateX(100%);transition:transform .2s;z-index:30;display:flex;flex-direction:column}
+.cites.open{transform:none}
+.cites-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);font-family:var(--display);font-weight:700;color:var(--heading)}
+.cites-b{overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.source{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--elevated);padding:12px}
+.source.hl{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-weak)}
+.source .s-t{font-weight:600;color:var(--heading);font-size:.88rem;margin-bottom:4px}
+.source .s-m{font-family:var(--mono);font-size:.7rem;color:var(--faint);margin-bottom:7px}
+.source .s-x{font-size:.82rem;color:var(--muted);border-left:2px solid var(--blue);padding-left:9px}
+
+@media(max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .cites{width:88vw}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--faint);margin-right:3px;animation:tb 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tb{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="side-top">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--blue)"/><stop offset="1" stop-color="var(--blue-strong)"/></linearGradient></defs><rect x="3" y="3" width="42" height="42" rx="13" fill="url(#pg)"/><path d="M17 36 V13.5 a1.5 1.5 0 0 1 1.5-1.5 H26 a8 8 0 0 1 0 16 H21.5" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="33" r="3.5" fill="var(--red)"/></svg>
+        PTX AI
+      </div>
+      <button class="newbtn" id="newchat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>New conversation
+      </button>
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input placeholder="Search conversations" aria-label="Search conversations" />
+      </div>
+    </div>
+    <div class="convs" id="convs">
+      <div class="conv-h">Today</div>
+      <div class="conv active">Photosynthesis — document Q&amp;A</div>
+      <div class="conv">Data structures lab brief</div>
+      <div class="conv">Thermodynamics summary</div>
+      <div class="conv-h">Earlier</div>
+      <div class="conv">Linear algebra practice</div>
+      <div class="conv">Syllabus mapping — CS301</div>
+    </div>
+    <div class="side-foot">
+      <div style="display:flex;justify-content:space-between;color:var(--heading);font-weight:600"><span>Preview usage</span><span class="tnum">22%</span></div>
+      <div class="usage-bar"><i></i></div>
+      <div style="font-size:.76rem">Research preview · limited quota</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="model" id="model" title="Model information">
+        <span class="dot"></span>PTX AI <span class="st">RESEARCH PREVIEW</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <span class="sp"></span>
+      <label class="toggle" title="Internet search is experimental and disabled in this preview">
+        <span>Internet search</span><span class="sw" id="websw" role="switch" aria-checked="false"><i></i></span>
+      </label>
+      <button class="tbtn" id="citebtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Sources <span class="cbadge" id="cbadge">0</span>
+      </button>
+      <button class="tbtn" id="themebtn" aria-label="Toggle theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+
+    <div class="preview-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+      <div><b>Research preview.</b> The PTX AI language model is still in development, so <b>general conversational answers aren’t live here</b>. <b>Document questions are</b>: attach a file and PTX AI answers from it with on-device evidence retrieval and citations — real passages, never invented text.</div>
+    </div>
+
+    <div class="stream" id="stream">
+      <div class="thread" id="thread">
+        <!-- USER -->
+        <div class="msg">
+          <div class="av user">You</div>
+          <div class="body">
+            <div class="who">You</div>
+            <p>From the attached chapter, generate one medium-difficulty MCQ on the light-dependent reactions, with the answer key and a short explanation.</p>
+            <div class="chip" style="margin-top:2px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v5h5M8 13h8M8 17h8M8 9h2"/></svg><b>photosynthesis_ch6.pdf</b></div>
+          </div>
+        </div>
+        <!-- AI (illustrative) -->
+        <div class="msg">
+          <div class="av ai">P</div>
+          <div class="body">
+            <div class="who">PTX AI <span class="ex">Illustrative example</span></div>
+            <p>Here is one medium-difficulty multiple-choice question grounded in the supplied chapter.</p>
+            <h4>Question</h4>
+            <p>In the light-dependent reactions, the proton gradient used to synthesise ATP is established primarily across which membrane? <a class="cite" href="#s1" data-cite-demo>[1]</a></p>
+            <table>
+              <thead><tr><th>Option</th><th>Answer</th></tr></thead>
+              <tbody>
+                <tr><td>A. The outer mitochondrial membrane</td><td>—</td></tr>
+                <tr><td>B. The thylakoid membrane</td><td style="color:var(--ok);font-weight:600">Correct</td></tr>
+                <tr><td>C. The nuclear envelope</td><td>—</td></tr>
+                <tr><td>D. The plasma membrane</td><td>—</td></tr>
+              </tbody>
+            </table>
+            <h4>Explanation</h4>
+            <p>Electron transport pumps protons into the thylakoid lumen, and ATP synthase couples their return to ATP synthesis <a class="cite" href="#s1" data-cite-demo>[1]</a>. The ATP yield scales with proton flux:</p>
+            <div class="katex-wrap" id="math1">ATP ∝ ∫ J_H⁺ dt</div>
+            <h4>Reference solution (scoring helper)</h4>
+            <div class="code">
+              <div class="hd"><span>python</span><button class="copy" data-copy>Copy</button></div>
+              <pre><code><span class="tok-k">def</span> <span class="tok-f">score_mcq</span>(answer, key=<span class="tok-s">"B"</span>):
+    <span class="tok-c"># exact-match scoring is deterministic, not model-judged</span>
+    <span class="tok-k">return</span> <span class="tok-f">int</span>(answer.strip().upper() == key)</code></pre>
+            </div>
+            <p style="color:var(--muted);font-size:.86rem">The MCQ above is an illustrative example of authoring. <b>Try it for real:</b> attach a document below and ask a question — answers come back grounded with citations.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPOSER -->
+    <div class="composer">
+      <div class="composer-in">
+        <div class="inbox">
+          <div class="attach-row" id="attachrow"></div>
+          <textarea class="ta" id="ta" rows="1" placeholder="Attach a document, then ask about it…"></textarea>
+          <div class="in-actions">
+            <button class="iconbtn" id="attachbtn" title="Attach a document" aria-label="Attach a document">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8.5-8.5"/></svg>
+            </button>
+            <input type="file" id="file" accept=".txt,.md,.markdown,.text,.pdf" hidden />
+            <button class="iconbtn" id="samplebtn" title="Load a sample document" aria-label="Load a sample document" style="width:auto;padding:0 11px;font-size:.8rem;font-weight:600">Sample doc</button>
+            <span style="font-family:var(--mono);font-size:.7rem;color:var(--faint)">.txt · .md · .pdf</span>
+            <button class="send" id="send" aria-label="Send">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 11l5-5 5 5M12 6v13"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="disclaimer">Document answers are exact passages retrieved on-device with citations — not generated text. General chat is not a live model response.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CITATIONS -->
+<aside class="cites" id="cites" aria-hidden="true">
+  <div class="cites-h">Sources <button class="iconbtn" id="citeclose" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="cites-b" id="citesb">
+    <div class="source">
+      <div class="s-t">No sources yet</div>
+      <div class="s-m">Document question answering</div>
+      <div class="s-x">Attach a document and ask a question. Each citation here opens the exact passage the answer was grounded in.</div>
+    </div>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var esc=function(s){return String(s).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];});};
+
+  // sample math
+  try{var el=$("math1");if(window.katex&&el){katex.render("\\text{ATP} \\;\\propto\\; \\int J_{H^+}\\, dt",el,{throwOnError:false});}}catch(e){}
+
+  // theme
+  var root=document.documentElement,tk="protryx-theme";
+  try{var sv=localStorage.getItem(tk);if(sv)root.setAttribute("data-theme",sv);}catch(e){}
+  $("themebtn").addEventListener("click",function(){var cur=root.getAttribute("data-theme");var dark=cur?cur==="dark":matchMedia("(prefers-color-scheme:dark)").matches;var nx=dark?"light":"dark";root.setAttribute("data-theme",nx);try{localStorage.setItem(tk,nx);}catch(e){}});
+
+  // citations panel
+  var cites=$("cites");
+  function openC(){cites.classList.add("open");cites.setAttribute("aria-hidden","false");}
+  function closeC(){cites.classList.remove("open");cites.setAttribute("aria-hidden","true");}
+  $("citebtn").addEventListener("click",function(){cites.classList.contains("open")?closeC():openC();});
+  $("citeclose").addEventListener("click",closeC);
+  document.querySelectorAll("[data-cite-demo]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();openC();});});
+
+  function setSources(items){
+    var b=$("citesb");b.innerHTML="";
+    items.forEach(function(it,i){
+      var d=document.createElement("div");d.className="source";d.id="src"+i;
+      var t=document.createElement("div");t.className="s-t";t.textContent="["+(i+1)+"] "+it.name;
+      var m=document.createElement("div");m.className="s-m";m.textContent=it.meta;
+      var x=document.createElement("div");x.className="s-x";x.textContent=it.text;
+      d.appendChild(t);d.appendChild(m);d.appendChild(x);b.appendChild(d);
+    });
+    var badge=$("cbadge");badge.textContent=items.length;$("citebtn").classList.toggle("has",items.length>0);
+  }
+
+  // internet search toggle
+  $("websw").addEventListener("click",function(){toast("Internet search is experimental and not available in this preview.");});
+
+  // quick actions: generate MCQs / short-answer questions
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mcq]");if(!b)return;if(!DOC){toast("Attach a document first.");return;}ta.value="Generate MCQs from this document";send();});
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-saq]");if(!b)return;if(!DOC){toast("Attach a document first.");return;}ta.value="Generate short-answer questions from this document";send();});
+
+  // copy code (delegated so dynamic blocks work too)
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-copy]");if(!b)return;
+    var code=b.closest(".code").querySelector("code");
+    if(navigator.clipboard)navigator.clipboard.writeText(code.innerText).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy";},1200);}).catch(function(){});
+  });
+
+  /* ---------- retrieval engine (deterministic, on-device) ---------- */
+  var STOP=new Set("a an and are as at be been being by for from has have had he her his in into is it its of on or that the their them they this to was were will with which who whom whose what when where why how we you your our i me my us not no but if then than so such can could would should may might must do does did done about over under above below out up down off again further once here there all any both each few more most other some only own same too very s t just now".split(" "));
+  function sentences(text){var raw=text.replace(/\s+/g," ").trim();var parts=raw.match(/[^.!?]+[.!?]+|\S[^.!?]*$/g)||[];return parts.map(function(s){return s.trim();}).filter(function(s){return s.split(" ").length>=3;});}
+  function words(s){return (s.toLowerCase().match(/[a-z0-9][a-z0-9'’-]*/g)||[]);}
+  function termFreq(sents){var tf={};sents.forEach(function(s){words(s).forEach(function(w){if(!STOP.has(w)&&w.length>2)tf[w]=(tf[w]||0)+1;});});return tf;}
+  function answerQ(query,sents){
+    var qw=[];var seen={};words(query).forEach(function(w){if(!STOP.has(w)&&w.length>2&&!seen[w]){seen[w]=1;qw.push(w);}});
+    if(!qw.length)return [];
+    var N=sents.length,df={};
+    sents.forEach(function(s){var set=new Set(words(s));qw.forEach(function(w){if(set.has(w))df[w]=(df[w]||0)+1;});});
+    var scored=sents.map(function(s,i){var set=new Set(words(s));var sc=0,match=0;qw.forEach(function(w){if(set.has(w)){match++;sc+=Math.log(1+N/((df[w]||0)+0.5));}});return {i:i,s:s,sc:sc,match:match};}).filter(function(x){return x.match>0;});
+    scored.sort(function(a,b){return b.sc-a.sc||a.i-b.i;});
+    return scored.slice(0,3);
+  }
+
+  /* ---- MCQ drafting (deterministic templating, recall level) ---- */
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function escapeReg(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  var KEYSKIP=new Set("take takes taken taking place places placed made make makes making called call calls use uses used using known know occur occurs occurred main mainly also several includes include including factor factors first second third stage stages process processes part parts form forms called".split(" "));
+  function topConcepts(sents,n){var tf=termFreq(sents);return Object.keys(tf).filter(function(w){return !KEYSKIP.has(w);}).sort(function(a,b){return tf[b]-tf[a];}).slice(0,n);}
+  function isMCQ(text){return /\b(mcq|mcqs|multiple[-\s]?choice|quiz)\b/i.test(text)||(/\bquestions?\b/i.test(text)&&/\b(generate|make|create|draft|give|produce|set|some|write)\b/i.test(text));}
+  function generateMCQs(max){
+    var sents=DOC.sents;
+    var concepts=topConcepts(sents,24);var cset=new Set(concepts);
+    var cand=sents.map(function(s,i){var ws=words(s);return {i:i,s:s,ws:ws,score:ws.filter(function(w){return cset.has(w);}).length};})
+      .filter(function(c){return c.score>=1 && c.s.split(" ").length>=6;})
+      .sort(function(a,b){return b.score-a.score;});
+    var out=[],usedKey={},usedSent={};
+    for(var k=0;k<cand.length && out.length<max;k++){
+      var c=cand[k];if(usedSent[c.i])continue;
+      var key=null;
+      for(var w=0;w<c.ws.length;w++){var t=c.ws[w];if(cset.has(t)&&!usedKey[t]&&new RegExp("\\b"+escapeReg(t)+"\\b","i").test(c.s)){key=t;break;}}
+      if(!key)continue;
+      var m=c.s.match(new RegExp("\\b("+escapeReg(key)+")\\b","i"));if(!m)continue;
+      var answer=m[1];
+      var distract=concepts.filter(function(x){return x!==key && x.indexOf(key)<0 && key.indexOf(x)<0;});
+      shuffle(distract);distract=distract.slice(0,3);
+      if(distract.length<3)continue;
+      var stem=c.s.replace(new RegExp("\\b"+escapeReg(answer)+"\\b"),"________");
+      var pos=out.length%4,ds=distract.slice(),opts=[];
+      for(var p=0;p<4;p++){opts.push(p===pos?{t:answer,ok:true}:{t:ds.shift(),ok:false});}
+      out.push({stem:stem,opts:opts,i:c.i});
+      usedKey[key]=1;usedSent[c.i]=1;
+    }
+    return out;
+  }
+  function mcqBody(){
+    var list=generateMCQs(4);
+    if(!list.length){setSources([]);return who("Drafting · abstained",true)+'<div class="abstain"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M12 9v4M12 16.5v.5M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>I couldn’t form clean multiple-choice questions from <b>'+esc(DOC.name)+'</b> — it may be too short or lack factual statements. Try a longer document.</span></div>';}
+    var L=["A","B","C","D"];
+    var html=who("Draft MCQs · extractive",true)+
+      '<p>'+list.length+' draft question'+(list.length>1?"s":"")+' from <b>'+esc(DOC.name)+'</b>. These are <b>recall-level</b> (Bloom: Remember / Understand), drafted by deterministic templating — for <b>instructor review</b>, not final.</p>';
+    list.forEach(function(q,qi){
+      var ansIdx=q.opts.findIndex(function(o){return o.ok;});
+      html+='<div class="mcq"><div class="st">Q'+(qi+1)+'. Complete: '+esc(q.stem)+' <a class="cite" href="#" data-cite="'+qi+'">['+(qi+1)+']</a></div><ol type="A">';
+      q.opts.forEach(function(o){html+='<li>'+esc(cap(o.t))+'</li>';});
+      html+='</ol><div class="key">Answer: '+L[ansIdx]+' — '+esc(cap(q.opts[ansIdx].t))+'</div><div class="lvl">Bloom: Remember · source sentence '+(q.i+1)+'</div></div>';
+    });
+    html+='<p style="color:var(--muted);font-size:.86rem">Distractors are other key terms from the document. Neural generation of higher-order reasoning, scenario, and Bloom-targeted questions arrives with PTX AI once trained — these recall drafts never claim to be that, and need instructor review before use.</p>';
+    setSources(list.map(function(q){return {name:DOC.name,meta:"Sentence "+(q.i+1),text:DOC.sents[q.i]};}));
+    return html;
+  }
+
+  /* ---- short-answer drafting (deterministic templating) ---- */
+  function isSAQ(text){return /\b(short[-\s]?answer|saq|descriptive|short\s+questions?)\b/i.test(text);}
+  function generateSAQs(max){
+    var sents=DOC.sents;
+    var concepts=topConcepts(sents,24);var cset=new Set(concepts);
+    var cand=sents.map(function(s,i){var ws=words(s);return {i:i,s:s,ws:ws,score:ws.filter(function(w){return cset.has(w);}).length};})
+      .filter(function(c){return c.score>=1 && c.s.split(" ").length>=6;})
+      .sort(function(a,b){return b.score-a.score;});
+    var cues=/\b(because|so that|drives|used to|enables|allows|in order to|results in|leads to|causes|by which)\b/i;
+    var out=[],usedSent={},usedC={};
+    for(var k=0;k<cand.length && out.length<max;k++){
+      var c=cand[k];if(usedSent[c.i])continue;
+      var concept=null;for(var w=0;w<c.ws.length;w++){var t=c.ws[w];if(cset.has(t)&&!usedC[t]){concept=t;break;}}
+      if(!concept)continue;
+      var stem,marks,bloom="Understand";
+      var md=c.s.match(/^([A-Z][A-Za-z][\w'’-]*(?:\s+[A-Za-z][\w'’-]*){0,2})\s+(is|are)\s+/);
+      if(md){stem="Define "+md[1].trim()+", in one or two sentences.";marks=2;}
+      else if(cues.test(c.s)){stem="Explain why "+cap(concept)+" is important in the process described, with reference to the document.";marks=3;}
+      else {stem="Briefly describe the role of "+concept+" as presented in the document.";marks=3;}
+      out.push({stem:stem,ans:c.s,i:c.i,marks:marks,bloom:bloom});
+      usedSent[c.i]=1;usedC[concept]=1;
+    }
+    return out;
+  }
+  function saqBody(){
+    var list=generateSAQs(4);
+    if(!list.length){setSources([]);return who("Drafting · abstained",true)+'<div class="abstain"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M12 9v4M12 16.5v.5M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>I couldn’t form short-answer questions from <b>'+esc(DOC.name)+'</b> — it may be too short or lack factual statements.</span></div>';}
+    var html=who("Draft short-answer · extractive",true)+
+      '<p>'+list.length+' short-answer question'+(list.length>1?"s":"")+' from <b>'+esc(DOC.name)+'</b>, drafted by deterministic templating over its sentences — <b>recall / understanding level</b>, for <b>instructor review</b>.</p>';
+    list.forEach(function(q,qi){
+      html+='<div class="mcq"><div class="st">Q'+(qi+1)+'. '+esc(q.stem)+' <span style="color:var(--faint);font-weight:500">['+q.marks+' marks]</span> <a class="cite" href="#" data-cite="'+qi+'">['+(qi+1)+']</a></div>'+
+        '<div class="key" style="color:var(--muted);font-weight:500">Model answer (from source): '+esc(q.ans)+'</div>'+
+        '<div class="lvl">Bloom: '+q.bloom+' · source sentence '+(q.i+1)+'</div></div>';
+    });
+    html+='<p style="color:var(--muted);font-size:.86rem">Model answers are the document’s own sentences, cited for grading. Rubric-based grading and higher-order questions arrive with the trained PTX AI model — these drafts never claim to be that, and need instructor review.</p>';
+    setSources(list.map(function(q){return {name:DOC.name,meta:"Sentence "+(q.i+1),text:DOC.sents[q.i]};}));
+    return html;
+  }
+
+  /* ---------- doc state ---------- */
+  var DOC=null; // {name, sents}
+  var thread=$("thread"),stream=$("stream"),ta=$("ta"),attachrow=$("attachrow");
+
+  function addMsg(avClass,avText,bodyHtml){var m=document.createElement("div");m.className="msg";m.innerHTML='<div class="av '+avClass+'">'+avText+'</div><div class="body">'+bodyHtml+'</div>';thread.appendChild(m);return m;}
+  function who(label,grounded){return '<div class="who">PTX AI <span class="ex'+(grounded?' g':'')+'">'+label+'</span></div>';}
+  function addUser(text){var m=addMsg("user","You",'<div class="who">You</div><p></p>');m.querySelector("p").textContent=text;return m;}
+  function scrollDown(){stream.scrollTop=stream.scrollHeight;}
+  function bindCites(container){container.querySelectorAll("[data-cite]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();var idx=+a.getAttribute("data-cite");openC();document.querySelectorAll(".source.hl").forEach(function(s){s.classList.remove("hl");});var s=$("src"+idx);if(s){s.classList.add("hl");s.scrollIntoView({block:"center"});}});});}
+
+  function setDoc(name,text){
+    var sents=sentences(text);
+    if(sents.length<2){toast("That file has too little readable text to use.");return;}
+    DOC={name:name,sents:sents};
+    attachrow.innerHTML="";
+    var c=document.createElement("span");c.className="chip";
+    c.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3v5h5M8 13h8M8 17h8"/></svg><b></b><span class="x" title="Remove">✕</span>';
+    c.querySelector("b").textContent=name;
+    c.querySelector(".x").onclick=function(){DOC=null;attachrow.innerHTML="";ta.placeholder="Attach a document, then ask about it…";};
+    attachrow.appendChild(c);
+    ta.placeholder="Ask about "+name+"…";
+    addMsg("ai","P",who("Document loaded",true)+'<p>Loaded <b>'+esc(name)+'</b> — '+sents.length+' sentences. Ask a question, or draft <button class="qbtn" data-mcq>✨ MCQs</button> <button class="qbtn" data-saq>📝 Short-answer</button></p>');
+    scrollDown();
+  }
+
+  function honestBody(){
+    return who("System")+
+      '<p>PTX AI’s language model is in <b>research preview</b> and isn’t connected for open conversational answers yet.</p>'+
+      '<p>What works now vs. what’s coming:</p>'+
+      '<ul><li><b>Document question answering</b> — live: attach a file and ask. Answers are grounded in your document with citations.</li>'+
+      '<li><b>Evidence ranking &amp; grounding</b> — validated on held-out data.</li>'+
+      '<li><b>Open conversational answers &amp; authoring</b> — in development.</li></ul>'+
+      '<p style="color:var(--muted);font-size:.86rem">This honest status replaces a generated answer by design — the interface never fabricates model output.</p>';
+  }
+
+  function groundedBody(query){
+    var hits=answerQ(query,DOC.sents);
+    if(!hits.length){
+      setSources([]);
+      return who("Grounded · abstained",true)+
+        '<div class="abstain"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><path d="M12 9v4M12 16.5v.5M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>Nothing in <b>'+esc(DOC.name)+'</b> supports that question, so I’ll abstain rather than guess. Try rephrasing, or ask about another part of the document.</span></div>';
+    }
+    var sources=hits.map(function(h){return {name:DOC.name,meta:"Sentence "+(h.i+1),text:h.s};});
+    setSources(sources);
+    var li=hits.map(function(h,idx){return '<li>'+esc(h.s)+' <a class="cite" href="#" data-cite="'+idx+'">['+(idx+1)+']</a></li>';}).join("");
+    return who("Grounded · extractive",true)+
+      '<p>Here’s what <b>'+esc(DOC.name)+'</b> says, grounded in '+hits.length+' passage'+(hits.length>1?"s":"")+':</p>'+
+      '<ul>'+li+'</ul>'+
+      '<p style="color:var(--muted);font-size:.86rem">Answered by on-device evidence retrieval over your document — exact passages, no invented text. Open <b>Sources</b> to inspect each citation.</p>';
+  }
+
+  function send(){
+    var text=ta.value.trim();if(!text)return;
+    addUser(text);ta.value="";ta.style.height="auto";scrollDown();
+    var typ=addMsg("ai","P",who("…")+'<p class="typing"><i></i><i></i><i></i></p>');
+    scrollDown();
+    setTimeout(function(){
+      var body=DOC?(isSAQ(text)?saqBody():isMCQ(text)?mcqBody():groundedBody(text)):honestBody();
+      typ.querySelector(".body").innerHTML=body;
+      bindCites(typ);scrollDown();
+    },420);
+  }
+  $("send").addEventListener("click",send);
+  ta.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+  ta.addEventListener("input",function(){ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight,160)+"px";});
+
+  /* ---------- file handling ---------- */
+  var file=$("file");
+  $("attachbtn").addEventListener("click",function(){file.click();});
+  file.addEventListener("change",function(){if(file.files[0])readFile(file.files[0]);file.value="";});
+  async function readFile(f){
+    var name=f.name,ext=(name.split(".").pop()||"").toLowerCase();
+    if(ext==="pdf"){
+      try{
+        var pdfjs=await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.mjs");
+        if(pdfjs.GlobalWorkerOptions)pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.worker.min.mjs";
+        var buf=await f.arrayBuffer();var doc=await pdfjs.getDocument({data:buf}).promise;var text="";
+        for(var p=1;p<=doc.numPages;p++){var page=await doc.getPage(p);var c=await page.getTextContent();text+=c.items.map(function(it){return it.str;}).join(" ")+"\n";}
+        if(text.trim().length<40){toast("Couldn’t extract text from this PDF (it may be scanned). OCR is planned — try a text PDF or .txt.");return;}
+        setDoc(name,text);
+      }catch(e){toast("Couldn’t read that PDF in the browser. Try a .txt or .md file.");}
+    }else{var text=await f.text();setDoc(name,text);}
+  }
+
+  // sample doc
+  var SAMPLE="Photosynthesis is the process by which green plants, algae, and some bacteria convert light energy into chemical energy stored in glucose. It takes place mainly in the leaves, inside organelles called chloroplasts. Chloroplasts contain a green pigment called chlorophyll, which absorbs light most strongly in the blue and red parts of the spectrum. The process has two main stages. The light-dependent reactions occur in the thylakoid membranes. Here, light energy splits water molecules, releasing oxygen as a by-product and producing energy carriers known as ATP and NADPH. A proton gradient across the thylakoid membrane drives the synthesis of ATP by an enzyme called ATP synthase. The light-independent reactions, also called the Calvin cycle, take place in the stroma of the chloroplast. In this stage, carbon dioxide from the air is fixed into an organic molecule and, using the ATP and NADPH from the first stage, is gradually converted into glucose. Several factors affect the rate of photosynthesis, including light intensity, carbon dioxide concentration, and temperature. Photosynthesis is fundamental to life on Earth because it produces oxygen and forms the base of most food chains.";
+  $("samplebtn").addEventListener("click",function(){setDoc("photosynthesis-sample.txt",SAMPLE);});
+
+  // new chat
+  $("newchat").addEventListener("click",function(){
+    DOC=null;attachrow.innerHTML="";ta.placeholder="Attach a document, then ask about it…";setSources([]);
+    $("citesb").innerHTML='<div class="source"><div class="s-t">No sources yet</div><div class="s-m">Document question answering</div><div class="s-x">Attach a document and ask a question. Each citation here opens the exact passage the answer was grounded in.</div></div>';
+    $("cbadge").textContent="0";$("citebtn").classList.remove("has");
+    thread.innerHTML='<div class="msg"><div class="av ai">P</div><div class="body"><div class="who">PTX AI <span class="ex">Research preview</span></div><p>New conversation. Attach a document (or press <b>Sample doc</b>) and ask a question — answers come back grounded with citations. General chat isn’t a live model response yet.</p></div></div>';
+  });
+
+  // model info
+  $("model").addEventListener("click",function(){toast("PTX AI — independently trained by Protryx. Document Q&A is live via on-device retrieval; the general model is in research preview.");});
+
+  // toast
+  var tEl;
+  function toast(msg){if(tEl)tEl.remove();tEl=document.createElement("div");tEl.textContent=msg;tEl.style.cssText="position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--heading);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.85rem;max-width:460px;z-index:50;box-shadow:var(--shadow)";document.body.appendChild(tEl);setTimeout(function(){if(tEl){tEl.style.opacity="0";tEl.style.transition="opacity .4s";}},2600);}
+})();
+</script>
+</body>
+</html>
