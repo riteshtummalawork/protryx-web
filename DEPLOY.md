@@ -10,7 +10,6 @@ its own path:
 | `/protryx-ai-chat/` | PTX AI chat |
 | `/protryx-assess/` | Protryx Assess (+ dashboards) |
 | `/protryx-assess-labs/` | Assess Lab Builder |
-| `/protryx-tambola/` | Tambola (prototype; site links go to tambola.protryx.com) |
 | `/protryx-id/` | Protryx ID hub |
 | `/protryx-design-system/` | Design system |
 
