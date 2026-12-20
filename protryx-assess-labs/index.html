@@ -346,10 +346,9 @@ print(a + b)</textarea>
   function buildExport(){
     var s=spec();
     $("exp").textContent=expFmt==="json"?JSON.stringify(s,null,2):toMd(s);
-    var vn=$("valnote");vn.style.display="flex";
-    vn.className="note "+(validated?"safe":"info");
-    vn.innerHTML=validated?"✓ Reference solution passed all "+tests.length+" test cases in the sandbox — this lab is validated and ready for review."
-      :"Run the reference against all tests to validate before exporting. The <code>reference_validated</code> flag reflects the live result.";
+    var vn=$("valnote");vn.style.display=validated?"flex":"none";
+    vn.className="note safe";
+    vn.innerHTML=validated?"✓ Reference solution passed all "+tests.length+" test cases in the sandbox — this lab is validated and ready for review.":"";
   }
   document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});t.classList.add("on");expFmt=t.getAttribute("data-fmt");buildExport();};});
   $("copyexp").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText($("exp").textContent).then(function(){$("copyexp").textContent="Copied";setTimeout(function(){$("copyexp").textContent="Copy";},1200);});};
