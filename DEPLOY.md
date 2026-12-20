@@ -7,7 +7,6 @@ its own path:
 | Path | Product |
 |------|---------|
 | `/` → `/protryx-corporate/` | Corporate site |
-| `/protryx-ai-chat/` | PTX AI chat |
 | `/protryx-id/` | Protryx ID hub |
 | `/protryx-design-system/` | Design system |
 
