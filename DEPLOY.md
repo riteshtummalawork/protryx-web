@@ -6,7 +6,7 @@ its own path:
 
 | Path | Product |
 |------|---------|
-| `/` → `/protryx-corporate/` | Corporate site |
+| `/` | Corporate site (home page); `/protryx-corporate/` redirects here |
 
 All cross-links are relative, so the suite works with **no sign-in** once deployed.
 
