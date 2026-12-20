@@ -8,7 +8,6 @@ its own path:
 |------|---------|
 | `/` → `/protryx-corporate/` | Corporate site |
 | `/protryx-ai-chat/` | PTX AI chat |
-| `/protryx-assess/` | Protryx Assess (+ dashboards) |
 | `/protryx-assess-labs/` | Assess Lab Builder |
 | `/protryx-id/` | Protryx ID hub |
 | `/protryx-design-system/` | Design system |
