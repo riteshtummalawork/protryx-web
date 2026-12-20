@@ -7,7 +7,6 @@ its own path:
 | Path | Product |
 |------|---------|
 | `/` → `/protryx-corporate/` | Corporate site |
-| `/protryx-id/` | Protryx ID hub |
 
 All cross-links are relative, so the suite works with **no sign-in** once deployed.
 
